@@ -117,23 +117,53 @@ func TestParseRequestInput(t *testing.T) {
 			}, requestInput)
 		})
 		t.Run("Lists", func(t *testing.T) {
-			input := struct {
-				MultipleValues []string `api:"query:multiple_values"`
-				SingleValue    []string `api:"query:single_value,comma"`
-			}{
-				MultipleValues: []string{"value1", "value2"},
-				SingleValue:    []string{"value1", "value2"},
-			}
-			requestInput, err := parseRequestInput(input)
-			require.NoError(t, err)
-			require.Equal(t, RequestInput{
-				Method: http.MethodGet,
-				QueryParams: url.Values{
-					"multiple_values": {"value1", "value2"},
-					"single_value":    {"value1,value2"},
-				},
-				Headers: http.Header{},
-			}, requestInput)
+			t.Run("Simple", func(t *testing.T) {
+				input := struct {
+					MultipleValues []string `api:"query:multiple_values"`
+					SingleValue    []string `api:"query:single_value,comma"`
+				}{
+					MultipleValues: []string{"value1", "value2"},
+					SingleValue:    []string{"value1", "value2"},
+				}
+				requestInput, err := parseRequestInput(input)
+				require.NoError(t, err)
+				require.Equal(t, RequestInput{
+					Method: http.MethodGet,
+					QueryParams: url.Values{
+						"multiple_values": {"value1", "value2"},
+						"single_value":    {"value1,value2"},
+					},
+					Headers: http.Header{},
+				}, requestInput)
+			})
+			t.Run("Empty", func(t *testing.T) {
+				input := struct {
+					MultipleValues []string `api:"query:multiple_values"`
+					SingleValue    []string `api:"query:single_value,comma"`
+				}{}
+				requestInput, err := parseRequestInput(input)
+				require.NoError(t, err)
+				require.Equal(t, RequestInput{
+					Method: http.MethodGet,
+					QueryParams: url.Values{
+						"single_value": {""},
+					},
+					Headers: http.Header{},
+				}, requestInput)
+			})
+			t.Run("OmitEmpty", func(t *testing.T) {
+				input := struct {
+					MultipleValues []string `api:"query:multiple_values,omitempty"`
+					SingleValue    []string `api:"query:single_value,comma,omitempty"`
+				}{}
+				requestInput, err := parseRequestInput(input)
+				require.NoError(t, err)
+				require.Equal(t, RequestInput{
+					Method:      http.MethodGet,
+					QueryParams: url.Values{},
+					Headers:     http.Header{},
+				}, requestInput)
+			})
 		})
 	})
 	t.Run("Headers", func(t *testing.T) {
