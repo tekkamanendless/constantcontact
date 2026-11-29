@@ -17,7 +17,7 @@ type GetCustomFieldsInput struct {
 type GetCustomFieldsOutput struct {
 	HasLinks
 
-	CustomFields []GetCustomFieldsOutputCustomField `json:"custom_fields"`
+	CustomFields []GetCustomFieldsOutputCustomField `json:"custom_fields" constantcontact:"paginated"`
 }
 
 type GetCustomFieldsOutputCustomField struct {
@@ -37,7 +37,10 @@ func (c *Client) GetCustomFields(ctx context.Context, input GetCustomFieldsInput
 		return output, fmt.Errorf("failed to get custom fields: %w", err)
 	}
 
-	// TODO: HANDLE PAGINATION
+	err = HandlePagination(ctx, c.restClient, &output)
+	if err != nil {
+		return output, fmt.Errorf("failed to handle pagination: %w", err)
+	}
 
 	return output, nil
 }

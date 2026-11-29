@@ -51,11 +51,17 @@ func HandlePagination(ctx context.Context, restClient restapiclient.Client, outp
 		return nil
 	}
 
+	// Remove the original "next" link so that it's not present upon inspection later.
+	linker.RemoveLink("next")
+
+	pageNumber := 1 // We've already fetched the first page just by getting here.
 	for nextLink != nil && nextLink.Href != "" {
+		pageNumber++
+
 		pageOutputPointerValue := reflect.New(outputType)
 		err := restClient.Do(ctx, http.MethodGet, nextLink.Href, nil, pageOutputPointerValue.Interface())
 		if err != nil {
-			return fmt.Errorf("failed to get page: %w", err)
+			return fmt.Errorf("failed to get page %d: %w", pageNumber, err)
 		}
 
 		for _, structField := range paginatedStructFields {
@@ -67,6 +73,7 @@ func HandlePagination(ctx context.Context, restClient restapiclient.Client, outp
 
 		pageLinker, ok := reflect.TypeAssert[Linker](pageOutputPointerValue)
 		if !ok {
+			// This should be impossible.
 			return fmt.Errorf("page output is not a Linker")
 		}
 		nextLink = pageLinker.GetLink("next")

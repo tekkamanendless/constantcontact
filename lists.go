@@ -23,7 +23,7 @@ type GetListsInput struct {
 type GetListsOutput struct {
 	HasLinks
 
-	Lists      []GetListsOutputList `json:"lists"`
+	Lists      []GetListsOutputList `json:"lists" constantcontact:"paginated"`
 	ListsCount int                  `json:"lists_count"`
 }
 
@@ -45,7 +45,10 @@ func (c *Client) GetLists(ctx context.Context, input GetListsInput) (GetListsOut
 		return output, fmt.Errorf("failed to get lists: %w", err)
 	}
 
-	// TODO: Handle pagination.
+	err = HandlePagination(ctx, c.restClient, &output)
+	if err != nil {
+		return output, fmt.Errorf("failed to handle pagination: %w", err)
+	}
 
 	return output, nil
 }
