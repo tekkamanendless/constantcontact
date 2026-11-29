@@ -3,7 +3,6 @@ package constantcontact
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"time"
 
 	"github.com/tekkamanendless/constantcontact/wrap"
@@ -21,7 +20,7 @@ type GetEmailsInput struct {
 type GetEmailsOutput struct {
 	HasLinks
 
-	Campaigns []GetEmailsOutputCampaign `json:"campaigns"`
+	Campaigns []GetEmailsOutputCampaign `json:"campaigns" constantcontact:"paginated"`
 }
 
 type GetEmailsOutputCampaign struct {
@@ -41,23 +40,9 @@ func (c *Client) GetEmails(ctx context.Context, input GetEmailsInput) (GetEmails
 		return output, err
 	}
 
-	// Handle pagination.
-	if output.Links != nil && output.Links["next"].Href != "" {
-		link := output.Links["next"].Href
-		for link != "" {
-			var pageOutput GetEmailsOutput
-			err := c.restClient.Do(ctx, http.MethodGet, link, nil, &pageOutput)
-			if err != nil {
-				return pageOutput, fmt.Errorf("failed to get page: %w", err)
-			}
-
-			output.Campaigns = append(output.Campaigns, pageOutput.Campaigns...)
-
-			link = ""
-			if pageOutput.Links != nil && pageOutput.Links["next"].Href != "" {
-				link = pageOutput.Links["next"].Href
-			}
-		}
+	err = HandlePagination(ctx, c.restClient, &output)
+	if err != nil {
+		return output, fmt.Errorf("failed to handle pagination: %w", err)
 	}
 
 	return output, nil

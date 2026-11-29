@@ -3,7 +3,6 @@ package constantcontact
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"time"
 
 	"github.com/tekkamanendless/constantcontact/wrap"
@@ -74,7 +73,7 @@ const (
 type GetContactsOutput struct {
 	HasLinks
 
-	Contacts      []Contact `json:"contacts"`
+	Contacts      []Contact `json:"contacts" constantcontact:"paginated"`
 	ContactsCount int       `json:"contacts_count"`
 	Status        string    `json:"status"`
 }
@@ -148,23 +147,9 @@ func (c *Client) GetContacts(ctx context.Context, input GetContactsInput) (GetCo
 		return output, fmt.Errorf("failed to get contacts: %w", err)
 	}
 
-	// Handle pagination.
-	if output.Links != nil && output.Links["next"].Href != "" {
-		link := output.Links["next"].Href
-		for link != "" {
-			var pageOutput GetContactsOutput
-			err := c.restClient.Do(ctx, http.MethodGet, link, nil, &pageOutput)
-			if err != nil {
-				return pageOutput, fmt.Errorf("failed to get page: %w", err)
-			}
-
-			output.Contacts = append(output.Contacts, pageOutput.Contacts...)
-
-			link = ""
-			if pageOutput.Links != nil && pageOutput.Links["next"].Href != "" {
-				link = pageOutput.Links["next"].Href
-			}
-		}
+	err = HandlePagination(ctx, c.restClient, &output)
+	if err != nil {
+		return output, fmt.Errorf("failed to handle pagination: %w", err)
 	}
 
 	return output, nil

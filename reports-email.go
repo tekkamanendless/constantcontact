@@ -3,7 +3,6 @@ package constantcontact
 import (
 	"context"
 	"fmt"
-	"net/http"
 
 	"github.com/tekkamanendless/constantcontact/wrap"
 )
@@ -20,7 +19,7 @@ type GetEmailSendsReportInput struct {
 type GetEmailSendsReportOutput struct {
 	HasLinks
 
-	TrackingActivities []GetEmailSendsReportOutputTrackingActivity `json:"tracking_activities"`
+	TrackingActivities []GetEmailSendsReportOutputTrackingActivity `json:"tracking_activities" constantcontact:"paginated"`
 }
 
 type GetEmailSendsReportOutputTrackingActivity struct {
@@ -41,23 +40,9 @@ func (c *Client) GetEmailSendsReport(ctx context.Context, input GetEmailSendsRep
 		return output, fmt.Errorf("failed to get email sends report: %w", err)
 	}
 
-	// Handle pagination.
-	if output.Links != nil && output.Links["next"].Href != "" {
-		link := output.Links["next"].Href
-		for link != "" {
-			var pageOutput GetEmailSendsReportOutput
-			err := c.restClient.Do(ctx, http.MethodGet, link, nil, &pageOutput)
-			if err != nil {
-				return pageOutput, fmt.Errorf("failed to get page: %w", err)
-			}
-
-			output.TrackingActivities = append(output.TrackingActivities, pageOutput.TrackingActivities...)
-
-			link = ""
-			if pageOutput.Links != nil && pageOutput.Links["next"].Href != "" {
-				link = pageOutput.Links["next"].Href
-			}
-		}
+	err = HandlePagination(ctx, c.restClient, &output)
+	if err != nil {
+		return output, fmt.Errorf("failed to handle pagination: %w", err)
 	}
 
 	return output, nil
@@ -75,7 +60,7 @@ type GetEmailOptoutsReportInput struct {
 type GetEmailOptoutsReportOutput struct {
 	HasLinks
 
-	TrackingActivities []GetEmailOptoutsReportOutputTrackingActivity `json:"tracking_activities"`
+	TrackingActivities []GetEmailOptoutsReportOutputTrackingActivity `json:"tracking_activities" constantcontact:"paginated"`
 }
 
 type GetEmailOptoutsReportOutputTrackingActivity struct {
@@ -97,23 +82,9 @@ func (c *Client) GetEmailOptoutsReport(ctx context.Context, input GetEmailOptout
 		return output, fmt.Errorf("failed to get email optouts report: %w", err)
 	}
 
-	// Handle pagination.
-	if output.Links != nil && output.Links["next"].Href != "" {
-		link := output.Links["next"].Href
-		for link != "" {
-			var pageOutput GetEmailOptoutsReportOutput
-			err := c.restClient.Do(ctx, http.MethodGet, link, nil, &pageOutput)
-			if err != nil {
-				return pageOutput, fmt.Errorf("failed to get page: %w", err)
-			}
-
-			output.TrackingActivities = append(output.TrackingActivities, pageOutput.TrackingActivities...)
-
-			link = ""
-			if pageOutput.Links != nil && pageOutput.Links["next"].Href != "" {
-				link = pageOutput.Links["next"].Href
-			}
-		}
+	err = HandlePagination(ctx, c.restClient, &output)
+	if err != nil {
+		return output, fmt.Errorf("failed to handle pagination: %w", err)
 	}
 
 	return output, nil
