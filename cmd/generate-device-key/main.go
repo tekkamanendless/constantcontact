@@ -8,15 +8,24 @@ import (
 	"strings"
 	"time"
 
+	"github.com/alexflint/go-arg"
 	"github.com/tekkamanendless/constantcontact"
 )
+
+type Args struct {
+	Verbose bool `arg:"--verbose,env:VERBOSE" help:"Enable verbose mode"`
+}
 
 func main() {
 	ctx := context.Background()
 
-	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
-		Level: slog.LevelDebug,
-	})))
+	var args Args
+	arg.Parse(&args)
+	if args.Verbose {
+		slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
+			Level: slog.LevelDebug,
+		})))
+	}
 
 	clientID := os.Getenv("CONSTANT_CONTACT_CLIENT_ID")
 	fmt.Printf("CONSTANT_CONTACT_CLIENT_ID=%s\n", clientID)
