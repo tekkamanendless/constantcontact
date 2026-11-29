@@ -70,15 +70,30 @@ func NewClient(opts ...Option) *Client {
 				return nil // Use the original error.
 			}
 
-			var errorOutput ErrorOutput
-			err = json.Unmarshal(body, &errorOutput)
-			if err != nil {
-				return nil // Use the original error.
-			}
-
 			var errs []error
-			for _, e := range errorOutput {
-				errs = append(errs, fmt.Errorf("%s: %s", e.ErrorKey, e.ErrorMessage))
+			// Try the standard error output first.
+			if len(errs) == 0 {
+				func() {
+					var errorOutput ErrorOutput
+					err = json.Unmarshal(body, &errorOutput)
+					if err != nil {
+						return
+					}
+					for _, e := range errorOutput {
+						errs = append(errs, fmt.Errorf("%s: %s", e.ErrorKey, e.ErrorMessage))
+					}
+				}()
+			}
+			// Try the auth error output next.
+			if len(errs) == 0 {
+				func() {
+					var authError AuthError
+					err = json.Unmarshal(body, &authError)
+					if err != nil {
+						return
+					}
+					errs = append(errs, fmt.Errorf("%s: %s", authError.Error, authError.ErrorDescription))
+				}()
 			}
 
 			if len(errs) == 0 {
