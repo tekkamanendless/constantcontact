@@ -14,7 +14,7 @@ type GetEmailSendsReportInput struct {
 
 	CampaignActivityID string `api:"path:campaign_activity_id"`
 
-	Limit int `api:"query:limit"`
+	Limit int `api:"query:limit,omitempty"`
 }
 
 type GetEmailSendsReportOutput struct {
@@ -69,7 +69,7 @@ type GetEmailOptoutsReportInput struct {
 
 	CampaignActivityID string `api:"path:campaign_activity_id"`
 
-	Limit int `api:"query:limit"`
+	Limit int `api:"query:limit,omitempty"`
 }
 
 type GetEmailOptoutsReportOutput struct {

@@ -87,6 +87,35 @@ func TestParseRequestInput(t *testing.T) {
 				Headers: http.Header{},
 			}, requestInput)
 		})
+		t.Run("Empty", func(t *testing.T) {
+			input := struct {
+				Limit int    `api:"query:limit"`
+				Name  string `api:"query:name"`
+			}{}
+			requestInput, err := parseRequestInput(input)
+			require.NoError(t, err)
+			require.Equal(t, RequestInput{
+				Method: http.MethodGet,
+				QueryParams: url.Values{
+					"limit": {"0"},
+					"name":  {""},
+				},
+				Headers: http.Header{},
+			}, requestInput)
+		})
+		t.Run("OmitEmpty", func(t *testing.T) {
+			input := struct {
+				Limit int    `api:"query:limit,omitempty"`
+				Name  string `api:"query:name,omitempty"`
+			}{}
+			requestInput, err := parseRequestInput(input)
+			require.NoError(t, err)
+			require.Equal(t, RequestInput{
+				Method:      http.MethodGet,
+				QueryParams: url.Values{},
+				Headers:     http.Header{},
+			}, requestInput)
+		})
 		t.Run("Lists", func(t *testing.T) {
 			input := struct {
 				MultipleValues []string `api:"query:multiple_values"`

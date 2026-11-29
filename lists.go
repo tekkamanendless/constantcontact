@@ -11,13 +11,13 @@ type GetListsInput struct {
 	_ string `api:"httppath:/v3/contact_lists"`
 	_ string `api:"httpmethod:GET"`
 
-	ChannelType               string `api:"query:channel_type"`
-	IncludeCount              bool   `api:"query:include_count"`
-	IncludeMembershipCount    bool   `api:"query:include_membership_count"`
-	IncludeSMSMembershipCount bool   `api:"query:include_sms_membership_count"`
-	Limit                     int    `api:"query:limit"`
-	Name                      string `api:"query:name"`
-	Status                    string `api:"query:status"`
+	ChannelType               string `api:"query:channel_type,omitempty"`
+	IncludeCount              bool   `api:"query:include_count,omitempty"`
+	IncludeMembershipCount    bool   `api:"query:include_membership_count,omitempty"`
+	IncludeSMSMembershipCount bool   `api:"query:include_sms_membership_count,omitempty"`
+	Limit                     int    `api:"query:limit,omitempty"`
+	Name                      string `api:"query:name,omitempty"`
+	Status                    string `api:"query:status,omitempty"`
 }
 
 type GetListsOutput struct {

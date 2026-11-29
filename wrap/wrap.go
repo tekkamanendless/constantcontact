@@ -132,10 +132,13 @@ func parseRequestInput(input any) (RequestInput, error) {
 			}
 
 			isCommaSeparated := false
+			isOmitEmpty := false
 			for queryParameterExtra := range queryParameterExtraMap {
 				switch queryParameterExtra {
 				case "comma":
 					isCommaSeparated = true
+				case "omitempty":
+					isOmitEmpty = true
 				default:
 					return requestInput, fmt.Errorf("unsupported query parameter extra: %s", queryParameterExtra)
 				}
@@ -151,7 +154,9 @@ func parseRequestInput(input any) (RequestInput, error) {
 						}
 						individualValues = append(individualValues, stringValue)
 					}
-					requestInput.QueryParams.Add(queryParameterName, strings.Join(individualValues, ","))
+					if len(individualValues) > 0 || !isOmitEmpty {
+						requestInput.QueryParams.Add(queryParameterName, strings.Join(individualValues, ","))
+					}
 				} else {
 					for i := 0; i < fieldValue.Len(); i++ {
 						stringValue, err := reflectValueToString(fieldValue.Index(i))
@@ -162,11 +167,15 @@ func parseRequestInput(input any) (RequestInput, error) {
 					}
 				}
 			} else {
-				stringValue, err := reflectValueToString(fieldValue)
-				if err != nil {
-					return requestInput, fmt.Errorf("failed to convert value to string: %w", err)
+				if fieldValue.IsZero() && isOmitEmpty {
+					// We have been asked to omit empty values.
+				} else {
+					stringValue, err := reflectValueToString(fieldValue)
+					if err != nil {
+						return requestInput, fmt.Errorf("failed to convert value to string: %w", err)
+					}
+					requestInput.QueryParams.Add(queryParameterName, stringValue)
 				}
-				requestInput.QueryParams.Add(queryParameterName, stringValue)
 			}
 		case "header":
 			headerParts := strings.SplitN(apiTagValue, ",", 2)

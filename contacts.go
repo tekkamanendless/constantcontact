@@ -4,30 +4,29 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"net/url"
-	"strconv"
-	"strings"
 	"time"
+
+	"github.com/tekkamanendless/constantcontact/wrap"
 )
 
 type GetContactsInput struct {
 	_ string `api:"httppath:/v3/contacts"`
 	_ string `api:"httpmethod:GET"`
 
-	CreatedAfter  time.Time          `api:"query:created_after"`
-	CreatedBefore time.Time          `api:"query:created_before"`
-	Email         string             `api:"query:email"`
-	Include       []ContactFieldName `api:"query:include,comma"` // Comma-separated list of fields to include.
-	IncludeCount  bool               `api:"query:include_count"`
-	Limit         int                `api:"query:limit"`
-	Lists         []string           `api:"query:lists,comma"` // Comma-separated list of list IDs.
-	OptoutBefore  time.Time          `api:"query:optout_before"`
-	SegmentID     string             `api:"query:segment_id"`
-	SMSStatus     []string           `api:"query:sms_status,comma"` // Comma-separated list of SMS statuses.
-	Status        ContactStatus      `api:"query:status"`
-	Tags          []string           `api:"query:tags,comma"` // Comma-separated list of tag IDs.
-	UpdatedAfter  time.Time          `api:"query:updated_after"`
-	UpdatedBefore time.Time          `api:"query:updated_before"`
+	CreatedAfter  time.Time          `api:"query:created_after,omitempty"`
+	CreatedBefore time.Time          `api:"query:created_before,omitempty"`
+	Email         string             `api:"query:email,omitempty"`
+	Include       []ContactFieldName `api:"query:include,comma,omitempty"` // Comma-separated list of fields to include.
+	IncludeCount  bool               `api:"query:include_count,omitempty"`
+	Limit         int                `api:"query:limit,omitempty"`
+	Lists         []string           `api:"query:lists,comma,omitempty"` // Comma-separated list of list IDs.
+	OptoutBefore  time.Time          `api:"query:optout_before,omitempty"`
+	SegmentID     string             `api:"query:segment_id,omitempty"`
+	SMSStatus     []string           `api:"query:sms_status,comma,omitempty"` // Comma-separated list of SMS statuses.
+	Status        ContactStatus      `api:"query:status,omitempty"`
+	Tags          []string           `api:"query:tags,comma,omitempty"` // Comma-separated list of tag IDs.
+	UpdatedAfter  time.Time          `api:"query:updated_after,omitempty"`
+	UpdatedBefore time.Time          `api:"query:updated_before,omitempty"`
 }
 
 type GetContactInput struct {
@@ -36,10 +35,18 @@ type GetContactInput struct {
 
 	ContactID string `api:"path:contact_id"`
 
-	Include []ContactFieldName `api:"query:include"` // Comma-separated list of fields to include.
+	Include []ContactFieldName `api:"query:include,comma,omitempty"` // Comma-separated list of fields to include.
 }
 
-type PutContactInput Contact
+type PutContactInput struct {
+	_ string `api:"httppath:/v3/contacts/{contact_id}"`
+	_ string `api:"httpmethod:PUT"`
+	_ string `api:"header:Content-Type:application/json"`
+
+	ContactID string `api:"path:contact_id"`
+
+	Body Contact `api:"body"`
+}
 
 type ContactFieldName string
 
@@ -136,57 +143,7 @@ type ContactPhoneNumber struct {
 func (c *Client) GetContacts(ctx context.Context, input GetContactsInput) (GetContactsOutput, error) {
 	var output GetContactsOutput
 
-	queryParams := url.Values{}
-	if !input.CreatedAfter.IsZero() {
-		queryParams.Add("created_after", input.CreatedAfter.UTC().Format(time.RFC3339))
-	}
-	if !input.CreatedBefore.IsZero() {
-		queryParams.Add("created_before", input.CreatedBefore.UTC().Format(time.RFC3339))
-	}
-	if input.Email != "" {
-		queryParams.Add("email", input.Email)
-	}
-	if len(input.Include) > 0 {
-		var stringValues []string
-		for _, value := range input.Include {
-			stringValues = append(stringValues, string(value))
-		}
-		queryParams.Add("include", strings.Join(stringValues, ","))
-	}
-	if input.IncludeCount {
-		queryParams.Add("include_count", "true")
-	}
-	if input.Limit > 0 {
-		queryParams.Add("limit", strconv.Itoa(input.Limit))
-	}
-	if len(input.Lists) > 0 {
-		queryParams.Add("lists", strings.Join(input.Lists, ","))
-	}
-	if !input.OptoutBefore.IsZero() {
-		queryParams.Add("optout_before", input.OptoutBefore.UTC().Format(time.RFC3339))
-	}
-	if input.SegmentID != "" {
-		queryParams.Add("segment_id", input.SegmentID)
-	}
-	if len(input.SMSStatus) > 0 {
-		queryParams.Add("sms_status", strings.Join(input.SMSStatus, ","))
-	}
-	if input.Status != "" {
-		queryParams.Add("status", string(input.Status))
-	}
-	if len(input.Tags) > 0 {
-		queryParams.Add("tags", strings.Join(input.Tags, ","))
-	}
-	if !input.UpdatedAfter.IsZero() {
-		queryParams.Add("updated_after", input.UpdatedAfter.UTC().Format(time.RFC3339))
-	}
-	if !input.UpdatedBefore.IsZero() {
-		queryParams.Add("updated_before", input.UpdatedBefore.UTC().Format(time.RFC3339))
-	}
-
-	targetURL := "/v3/contacts?" + queryParams.Encode()
-
-	err := c.restClient.Do(ctx, http.MethodGet, targetURL, nil, &output)
+	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
 	if err != nil {
 		return output, fmt.Errorf("failed to get contacts: %w", err)
 	}
@@ -216,18 +173,7 @@ func (c *Client) GetContacts(ctx context.Context, input GetContactsInput) (GetCo
 func (c *Client) GetContact(ctx context.Context, input GetContactInput) (GetContactOutput, error) {
 	var output GetContactOutput
 
-	queryParams := url.Values{}
-	if len(input.Include) > 0 {
-		var stringValues []string
-		for _, value := range input.Include {
-			stringValues = append(stringValues, string(value))
-		}
-		queryParams.Add("include", strings.Join(stringValues, ","))
-	}
-
-	targetURL := "/v3/contacts/" + url.PathEscape(input.ContactID) + "?" + queryParams.Encode()
-
-	err := c.restClient.Do(ctx, http.MethodGet, targetURL, nil, &output)
+	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
 	if err != nil {
 		return output, fmt.Errorf("failed to get contact: %w", err)
 	}
@@ -238,9 +184,7 @@ func (c *Client) GetContact(ctx context.Context, input GetContactInput) (GetCont
 func (c *Client) PutContact(ctx context.Context, input PutContactInput) (PutContactOutput, error) {
 	var output PutContactOutput
 
-	targetURL := "/v3/contacts/" + url.PathEscape(input.ContactID)
-
-	err := c.restClient.Do(ctx, http.MethodPut, targetURL, input, &output)
+	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
 	if err != nil {
 		return output, fmt.Errorf("failed to put contact: %w", err)
 	}
