@@ -3,21 +3,19 @@ package constantcontact
 import (
 	"context"
 	"fmt"
-	"net/http"
-	"net/url"
-	"strconv"
 )
 
 type GetCustomFieldsInput struct {
-	_ string `url:"/v3/contact_custom_fields"`
+	_ string `api:"httppath:/v3/contact_custom_fields"`
+	_ string `api:"httpmethod:GET"`
 
-	Limit int `url:"limit"`
+	Limit int `api:"query:limit,omitempty"`
 }
 
 type GetCustomFieldsOutput struct {
 	HasLinks
 
-	CustomFields []GetCustomFieldsOutputCustomField `json:"custom_fields"`
+	CustomFields []GetCustomFieldsOutputCustomField `json:"custom_fields" constantcontact:"paginated"`
 }
 
 type GetCustomFieldsOutputCustomField struct {
@@ -32,18 +30,15 @@ type GetCustomFieldsOutputCustomField struct {
 
 func (c *Client) GetCustomFields(ctx context.Context, input GetCustomFieldsInput) (GetCustomFieldsOutput, error) {
 	var output GetCustomFieldsOutput
-
-	queryParams := url.Values{}
-	if input.Limit > 0 {
-		queryParams.Add("limit", strconv.Itoa(input.Limit))
-	}
-
-	err := c.restClient.Do(ctx, http.MethodGet, "/v3/contact_custom_fields?"+queryParams.Encode(), nil, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
 		return output, fmt.Errorf("failed to get custom fields: %w", err)
 	}
 
-	// TODO: HANDLE PAGINATION
+	err = HandlePagination(ctx, c.restClient, &output)
+	if err != nil {
+		return output, fmt.Errorf("failed to handle pagination: %w", err)
+	}
 
 	return output, nil
 }

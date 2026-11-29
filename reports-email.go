@@ -3,23 +3,21 @@ package constantcontact
 import (
 	"context"
 	"fmt"
-	"net/http"
-	"net/url"
-	"strconv"
 )
 
 type GetEmailSendsReportInput struct {
-	_ string `url:"/v3/reports/email_reports/{campaign_activity_id}/tracking/sends"`
+	_ string `api:"httppath:/v3/reports/email_reports/{campaign_activity_id}/tracking/sends"`
+	_ string `api:"httpmethod:GET"`
 
-	CampaignActivityID string `path:"campaign_activity_id"`
+	CampaignActivityID string `api:"path:campaign_activity_id"`
 
-	Limit int `query:"limit"`
+	Limit int `api:"query:limit,omitempty"`
 }
 
 type GetEmailSendsReportOutput struct {
 	HasLinks
 
-	TrackingActivities []GetEmailSendsReportOutputTrackingActivity `json:"tracking_activities"`
+	TrackingActivities []GetEmailSendsReportOutputTrackingActivity `json:"tracking_activities" constantcontact:"paginated"`
 }
 
 type GetEmailSendsReportOutputTrackingActivity struct {
@@ -35,51 +33,32 @@ type GetEmailSendsReportOutputTrackingActivity struct {
 
 func (c *Client) GetEmailSendsReport(ctx context.Context, input GetEmailSendsReportInput) (GetEmailSendsReportOutput, error) {
 	var output GetEmailSendsReportOutput
-
-	queryParams := url.Values{}
-	if input.Limit > 0 {
-		queryParams.Add("limit", strconv.Itoa(input.Limit))
-	}
-
-	err := c.restClient.Do(ctx, http.MethodGet, "/v3/reports/email_reports/"+url.PathEscape(input.CampaignActivityID)+"/tracking/sends?"+queryParams.Encode(), nil, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
-		return output, err
+		return output, fmt.Errorf("failed to get email sends report: %w", err)
 	}
 
-	// Handle pagination.
-	if output.Links != nil && output.Links["next"].Href != "" {
-		link := output.Links["next"].Href
-		for link != "" {
-			var pageOutput GetEmailSendsReportOutput
-			err := c.restClient.Do(ctx, http.MethodGet, link, nil, &pageOutput)
-			if err != nil {
-				return pageOutput, fmt.Errorf("failed to get page: %w", err)
-			}
-
-			output.TrackingActivities = append(output.TrackingActivities, pageOutput.TrackingActivities...)
-
-			link = ""
-			if pageOutput.Links != nil && pageOutput.Links["next"].Href != "" {
-				link = pageOutput.Links["next"].Href
-			}
-		}
+	err = HandlePagination(ctx, c.restClient, &output)
+	if err != nil {
+		return output, fmt.Errorf("failed to handle pagination: %w", err)
 	}
 
 	return output, nil
 }
 
 type GetEmailOptoutsReportInput struct {
-	_ string `url:"/v3/reports/email_reports/{campaign_activity_id}/tracking/optouts"`
+	_ string `api:"httppath:/v3/reports/email_reports/{campaign_activity_id}/tracking/optouts"`
+	_ string `api:"httpmethod:GET"`
 
-	CampaignActivityID string `path:"campaign_activity_id"`
+	CampaignActivityID string `api:"path:campaign_activity_id"`
 
-	Limit int `query:"limit"`
+	Limit int `api:"query:limit,omitempty"`
 }
 
 type GetEmailOptoutsReportOutput struct {
 	HasLinks
 
-	TrackingActivities []GetEmailOptoutsReportOutputTrackingActivity `json:"tracking_activities"`
+	TrackingActivities []GetEmailOptoutsReportOutputTrackingActivity `json:"tracking_activities" constantcontact:"paginated"`
 }
 
 type GetEmailOptoutsReportOutputTrackingActivity struct {
@@ -96,34 +75,14 @@ type GetEmailOptoutsReportOutputTrackingActivity struct {
 
 func (c *Client) GetEmailOptoutsReport(ctx context.Context, input GetEmailOptoutsReportInput) (GetEmailOptoutsReportOutput, error) {
 	var output GetEmailOptoutsReportOutput
-
-	queryParams := url.Values{}
-	if input.Limit > 0 {
-		queryParams.Add("limit", strconv.Itoa(input.Limit))
-	}
-
-	err := c.restClient.Do(ctx, http.MethodGet, "/v3/reports/email_reports/"+url.PathEscape(input.CampaignActivityID)+"/tracking/optouts?"+queryParams.Encode(), nil, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
-		return output, err
+		return output, fmt.Errorf("failed to get email optouts report: %w", err)
 	}
 
-	// Handle pagination.
-	if output.Links != nil && output.Links["next"].Href != "" {
-		link := output.Links["next"].Href
-		for link != "" {
-			var pageOutput GetEmailOptoutsReportOutput
-			err := c.restClient.Do(ctx, http.MethodGet, link, nil, &pageOutput)
-			if err != nil {
-				return pageOutput, fmt.Errorf("failed to get page: %w", err)
-			}
-
-			output.TrackingActivities = append(output.TrackingActivities, pageOutput.TrackingActivities...)
-
-			link = ""
-			if pageOutput.Links != nil && pageOutput.Links["next"].Href != "" {
-				link = pageOutput.Links["next"].Href
-			}
-		}
+	err = HandlePagination(ctx, c.restClient, &output)
+	if err != nil {
+		return output, fmt.Errorf("failed to handle pagination: %w", err)
 	}
 
 	return output, nil

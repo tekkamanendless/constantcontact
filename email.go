@@ -3,24 +3,22 @@ package constantcontact
 import (
 	"context"
 	"fmt"
-	"net/http"
-	"net/url"
-	"strconv"
 	"time"
 )
 
 type GetEmailsInput struct {
-	_ string `url:"/v3/emails"`
+	_ string `api:"httppath:/v3/emails"`
+	_ string `api:"httpmethod:GET"`
 
-	Limit      int       `query:"limit"`
-	BeforeDate time.Time `query:"before_date"`
-	AfterDate  time.Time `query:"after_date"`
+	Limit      int       `api:"query:limit,omitempty"`
+	BeforeDate time.Time `api:"query:before_date,omitempty"`
+	AfterDate  time.Time `api:"query:after_date,omitempty"`
 }
 
 type GetEmailsOutput struct {
 	HasLinks
 
-	Campaigns []GetEmailsOutputCampaign `json:"campaigns"`
+	Campaigns []GetEmailsOutputCampaign `json:"campaigns" constantcontact:"paginated"`
 }
 
 type GetEmailsOutputCampaign struct {
@@ -35,40 +33,14 @@ type GetEmailsOutputCampaign struct {
 
 func (c *Client) GetEmails(ctx context.Context, input GetEmailsInput) (GetEmailsOutput, error) {
 	var output GetEmailsOutput
-
-	queryParams := url.Values{}
-	if input.Limit > 0 {
-		queryParams.Add("limit", strconv.Itoa(input.Limit))
-	}
-	if !input.BeforeDate.IsZero() {
-		queryParams.Add("before_date", input.BeforeDate.UTC().Format(time.RFC3339))
-	}
-	if !input.AfterDate.IsZero() {
-		queryParams.Add("after_date", input.AfterDate.UTC().Format(time.RFC3339))
-	}
-
-	err := c.restClient.Do(ctx, http.MethodGet, "/v3/emails?"+queryParams.Encode(), nil, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
 		return output, err
 	}
 
-	// Handle pagination.
-	if output.Links != nil && output.Links["next"].Href != "" {
-		link := output.Links["next"].Href
-		for link != "" {
-			var pageOutput GetEmailsOutput
-			err := c.restClient.Do(ctx, http.MethodGet, link, nil, &pageOutput)
-			if err != nil {
-				return pageOutput, fmt.Errorf("failed to get page: %w", err)
-			}
-
-			output.Campaigns = append(output.Campaigns, pageOutput.Campaigns...)
-
-			link = ""
-			if pageOutput.Links != nil && pageOutput.Links["next"].Href != "" {
-				link = pageOutput.Links["next"].Href
-			}
-		}
+	err = HandlePagination(ctx, c.restClient, &output)
+	if err != nil {
+		return output, fmt.Errorf("failed to handle pagination: %w", err)
 	}
 
 	return output, nil

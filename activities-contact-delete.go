@@ -2,11 +2,11 @@ package constantcontact
 
 import (
 	"context"
-	"net/http"
 )
 
 type ActivitiesContactDeleteInput struct {
-	_ string `url:"/v3/activities/contact_delete"`
+	_ string `api:"httppath:/v3/activities/contact_delete"`
+	_ string `api:"httpmethod:POST"`
 
 	ContactIDs []string `json:"contact_ids,omitempty"` // Every contact ID in the list will be deleted.  Can only be used if ListIDs is not used.
 	ListIDs    []string `json:"list_ids,omitempty"`    // Every contact in these lists will be deleted.  Can only be used if ContactIDs is not used.
@@ -32,11 +32,6 @@ type ActivitiesContactDeleteOutput struct {
 
 func (c *Client) ActivitiesContactDelete(ctx context.Context, input ActivitiesContactDeleteInput) (ActivitiesContactDeleteOutput, error) {
 	var output ActivitiesContactDeleteOutput
-
-	err := c.restClient.Do(ctx, http.MethodPost, "/v3/activities/contact_delete", input, &output)
-	if err != nil {
-		return output, err
-	}
-
-	return output, nil
+	err := c.restClient.DoFull(ctx, input, &output)
+	return output, err
 }
