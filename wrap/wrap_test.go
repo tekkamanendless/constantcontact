@@ -167,23 +167,67 @@ func TestParseRequestInput(t *testing.T) {
 		})
 	})
 	t.Run("Headers", func(t *testing.T) {
-		input := struct {
-			Authorization string `api:"header:Authorization"`
-			ContentType   string `api:"header:Content-Type"`
-		}{
-			Authorization: "Bearer 1234567890",
-			ContentType:   "application/json",
-		}
-		requestInput, err := parseRequestInput(input)
-		require.NoError(t, err)
-		require.Equal(t, RequestInput{
-			Method:      http.MethodGet,
-			QueryParams: url.Values{},
-			Headers: http.Header{
-				"Authorization": {"Bearer 1234567890"},
-				"Content-Type":  {"application/json"},
-			},
-		}, requestInput)
+		t.Run("Simple", func(t *testing.T) {
+			input := struct {
+				Authorization string `api:"header:Authorization"`
+				ContentType   string `api:"header:Content-Type"`
+			}{
+				Authorization: "Bearer 1234567890",
+				ContentType:   "application/json",
+			}
+			requestInput, err := parseRequestInput(input)
+			require.NoError(t, err)
+			require.Equal(t, RequestInput{
+				Method:      http.MethodGet,
+				QueryParams: url.Values{},
+				Headers: http.Header{
+					"Authorization": {"Bearer 1234567890"},
+					"Content-Type":  {"application/json"},
+				},
+			}, requestInput)
+		})
+		t.Run("Mulitple", func(t *testing.T) {
+			input := struct {
+				Authorization string `api:"header:Authorization"`
+				ContentType   string `api:"header:Content-Type"`
+				ContentType2  string `api:"header:Content-Type"`
+			}{
+				Authorization: "Bearer 1234567890",
+				ContentType:   "application/json",
+				ContentType2:  "text/plain",
+			}
+			requestInput, err := parseRequestInput(input)
+			require.NoError(t, err)
+			require.Equal(t, RequestInput{
+				Method:      http.MethodGet,
+				QueryParams: url.Values{},
+				Headers: http.Header{
+					"Authorization": {"Bearer 1234567890"},
+					"Content-Type":  {"application/json", "text/plain"},
+				},
+			}, requestInput)
+		})
+		t.Run("Duplicate", func(t *testing.T) {
+			input := struct {
+				Authorization string `api:"header:Authorization"`
+				ContentType   string `api:"header:Content-Type"`
+				ContentType2  string `api:"header:Content-Type"`
+			}{
+				Authorization: "Bearer 1234567890",
+				ContentType:   "application/json",
+				ContentType2:  "application/json",
+			}
+			requestInput, err := parseRequestInput(input)
+			require.NoError(t, err)
+			require.Equal(t, RequestInput{
+				Method:      http.MethodGet,
+				QueryParams: url.Values{},
+				Headers: http.Header{
+					"Authorization": {"Bearer 1234567890"},
+					"Content-Type":  {"application/json"},
+				},
+			}, requestInput)
+		})
 	})
 	t.Run("Body", func(t *testing.T) {
 		t.Run("Raw", func(t *testing.T) {
