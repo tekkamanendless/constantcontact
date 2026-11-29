@@ -28,6 +28,14 @@ type GetContactsInput struct {
 	UpdatedBefore time.Time          `api:"query:updated_before,omitempty"`
 }
 
+type GetContactsOutput struct {
+	HasLinks
+
+	Contacts      []Contact `json:"contacts" constantcontact:"paginated"`
+	ContactsCount int       `json:"contacts_count"`
+	Status        string    `json:"status"`
+}
+
 type GetContactInput struct {
 	_ string `api:"httppath:/v3/contacts/{contact_id}"`
 	_ string `api:"httpmethod:GET"`
@@ -36,6 +44,8 @@ type GetContactInput struct {
 
 	Include []ContactFieldName `api:"query:include,comma,omitempty"` // Comma-separated list of fields to include.
 }
+
+type GetContactOutput Contact
 
 type PutContactInput struct {
 	_ string `api:"httppath:/v3/contacts/{contact_id}"`
@@ -46,6 +56,8 @@ type PutContactInput struct {
 
 	Body Contact `api:"body"`
 }
+
+type PutContactOutput Contact
 
 type ContactFieldName string
 
@@ -69,18 +81,6 @@ const (
 	ContactStatusTempHold            ContactStatus = "temp_hold"
 	ContactStatusUnsubscribed        ContactStatus = "unsubscribed"
 )
-
-type GetContactsOutput struct {
-	HasLinks
-
-	Contacts      []Contact `json:"contacts" constantcontact:"paginated"`
-	ContactsCount int       `json:"contacts_count"`
-	Status        string    `json:"status"`
-}
-
-type GetContactOutput Contact
-
-type PutContactOutput Contact
 
 type Contact struct {
 	ContactID       string               `json:"contact_id"`
