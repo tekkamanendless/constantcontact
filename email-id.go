@@ -2,8 +2,6 @@ package constantcontact
 
 import (
 	"context"
-
-	"github.com/tekkamanendless/constantcontact/wrap"
 )
 
 type GetEmailIDInput struct {
@@ -30,6 +28,6 @@ type GetEmailIDOutput struct {
 
 func (c *Client) GetEmailID(ctx context.Context, input GetEmailIDInput) (GetEmailIDOutput, error) {
 	var output GetEmailIDOutput
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	return output, err
 }

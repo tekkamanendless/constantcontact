@@ -3,8 +3,6 @@ package constantcontact
 import (
 	"context"
 	"fmt"
-
-	"github.com/tekkamanendless/constantcontact/wrap"
 )
 
 type GetCustomFieldsInput struct {
@@ -32,7 +30,7 @@ type GetCustomFieldsOutputCustomField struct {
 
 func (c *Client) GetCustomFields(ctx context.Context, input GetCustomFieldsInput) (GetCustomFieldsOutput, error) {
 	var output GetCustomFieldsOutput
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
 		return output, fmt.Errorf("failed to get custom fields: %w", err)
 	}

@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/tekkamanendless/constantcontact/wrap"
 	"github.com/tekkamanendless/restapiclient"
 )
 
@@ -37,7 +36,7 @@ type PostOauth2TokenOutput struct {
 // PostOauth2Token requests an Oauth2 access token.
 func (c *Client) PostOauth2Token(ctx context.Context, input PostOauth2TokenInput) (PostOauth2TokenOutput, error) {
 	var output PostOauth2TokenOutput
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	return output, err
 }
 

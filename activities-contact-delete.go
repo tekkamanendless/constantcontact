@@ -2,8 +2,6 @@ package constantcontact
 
 import (
 	"context"
-
-	"github.com/tekkamanendless/constantcontact/wrap"
 )
 
 type ActivitiesContactDeleteInput struct {
@@ -34,6 +32,6 @@ type ActivitiesContactDeleteOutput struct {
 
 func (c *Client) ActivitiesContactDelete(ctx context.Context, input ActivitiesContactDeleteInput) (ActivitiesContactDeleteOutput, error) {
 	var output ActivitiesContactDeleteOutput
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	return output, err
 }

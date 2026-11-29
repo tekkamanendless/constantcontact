@@ -4,8 +4,6 @@ import (
 	"context"
 	"fmt"
 	"time"
-
-	"github.com/tekkamanendless/constantcontact/wrap"
 )
 
 type GetEmailsInput struct {
@@ -35,7 +33,7 @@ type GetEmailsOutputCampaign struct {
 
 func (c *Client) GetEmails(ctx context.Context, input GetEmailsInput) (GetEmailsOutput, error) {
 	var output GetEmailsOutput
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
 		return output, err
 	}

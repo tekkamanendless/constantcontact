@@ -2,8 +2,6 @@ package constantcontact
 
 import (
 	"context"
-
-	"github.com/tekkamanendless/constantcontact/wrap"
 )
 
 type PostSignUpFormInput struct {
@@ -37,6 +35,6 @@ type PostSignUpFormOutput struct {
 
 func (c *Client) PostSignUpForm(ctx context.Context, input PostSignUpFormInput) (PostSignUpFormOutput, error) {
 	var output PostSignUpFormOutput
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	return output, err
 }

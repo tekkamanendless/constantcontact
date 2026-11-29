@@ -3,8 +3,6 @@ package constantcontact
 import (
 	"context"
 	"fmt"
-
-	"github.com/tekkamanendless/constantcontact/wrap"
 )
 
 type GetEmailSendsReportInput struct {
@@ -35,7 +33,7 @@ type GetEmailSendsReportOutputTrackingActivity struct {
 
 func (c *Client) GetEmailSendsReport(ctx context.Context, input GetEmailSendsReportInput) (GetEmailSendsReportOutput, error) {
 	var output GetEmailSendsReportOutput
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
 		return output, fmt.Errorf("failed to get email sends report: %w", err)
 	}
@@ -77,7 +75,7 @@ type GetEmailOptoutsReportOutputTrackingActivity struct {
 
 func (c *Client) GetEmailOptoutsReport(ctx context.Context, input GetEmailOptoutsReportInput) (GetEmailOptoutsReportOutput, error) {
 	var output GetEmailOptoutsReportOutput
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
 		return output, fmt.Errorf("failed to get email optouts report: %w", err)
 	}

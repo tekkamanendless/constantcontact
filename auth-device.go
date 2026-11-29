@@ -2,8 +2,6 @@ package constantcontact
 
 import (
 	"context"
-
-	"github.com/tekkamanendless/constantcontact/wrap"
 )
 
 type DeviceAuthorizeInput struct {
@@ -27,6 +25,6 @@ type DeviceAuthorizeOutput struct {
 
 func (c *Client) DeviceAuthorize(ctx context.Context, input DeviceAuthorizeInput) (DeviceAuthorizeOutput, error) {
 	var output DeviceAuthorizeOutput
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	return output, err
 }

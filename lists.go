@@ -3,8 +3,6 @@ package constantcontact
 import (
 	"context"
 	"fmt"
-
-	"github.com/tekkamanendless/constantcontact/wrap"
 )
 
 type GetListsInput struct {
@@ -40,7 +38,7 @@ type GetListsOutputList struct {
 
 func (c *Client) GetLists(ctx context.Context, input GetListsInput) (GetListsOutput, error) {
 	var output GetListsOutput
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
 		return output, fmt.Errorf("failed to get lists: %w", err)
 	}

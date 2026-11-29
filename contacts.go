@@ -4,8 +4,6 @@ import (
 	"context"
 	"fmt"
 	"time"
-
-	"github.com/tekkamanendless/constantcontact/wrap"
 )
 
 type GetContactsInput struct {
@@ -142,7 +140,7 @@ type ContactPhoneNumber struct {
 func (c *Client) GetContacts(ctx context.Context, input GetContactsInput) (GetContactsOutput, error) {
 	var output GetContactsOutput
 
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
 		return output, fmt.Errorf("failed to get contacts: %w", err)
 	}
@@ -158,7 +156,7 @@ func (c *Client) GetContacts(ctx context.Context, input GetContactsInput) (GetCo
 func (c *Client) GetContact(ctx context.Context, input GetContactInput) (GetContactOutput, error) {
 	var output GetContactOutput
 
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
 		return output, fmt.Errorf("failed to get contact: %w", err)
 	}
@@ -169,7 +167,7 @@ func (c *Client) GetContact(ctx context.Context, input GetContactInput) (GetCont
 func (c *Client) PutContact(ctx context.Context, input PutContactInput) (PutContactOutput, error) {
 	var output PutContactOutput
 
-	err := wrap.WrapRequest(ctx, c.restClient, input, &output)
+	err := c.restClient.DoFull(ctx, input, &output)
 	if err != nil {
 		return output, fmt.Errorf("failed to put contact: %w", err)
 	}
