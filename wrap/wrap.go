@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -101,8 +102,12 @@ func parseRequestInput(input any) (RequestInput, error) {
 		case "path":
 			pathParameterParts := strings.SplitN(apiTagValue, ",", 2)
 			pathParameterName := strings.TrimSpace(pathParameterParts[0])
+			var pathParameterExtraString string
 			if len(pathParameterParts) > 1 {
-				_ = pathParameterParts[1] // TODO: any parameters
+				pathParameterExtraString = strings.TrimSpace(pathParameterParts[1])
+			}
+			if len(pathParameterExtraString) > 0 {
+				return requestInput, fmt.Errorf("unsupported path parameter extra: %s", pathParameterExtraString)
 			}
 
 			stringValue, err := reflectValueToString(fieldValue)
@@ -113,27 +118,50 @@ func parseRequestInput(input any) (RequestInput, error) {
 		case "query":
 			queryParameterParts := strings.SplitN(apiTagValue, ",", 2)
 			queryParameterName := strings.TrimSpace(queryParameterParts[0])
+			var queryParameterExtraString string
 			if len(queryParameterParts) > 1 {
-				_ = queryParameterParts[1] // TODO: any parameters
+				queryParameterExtraString = strings.TrimSpace(queryParameterParts[1])
+			}
+			if len(queryParameterExtraString) > 0 {
+				return requestInput, fmt.Errorf("unsupported query parameter extra: %s", queryParameterExtraString)
 			}
 
 			stringValue, err := reflectValueToString(fieldValue)
 			if err != nil {
 				return requestInput, fmt.Errorf("failed to convert value to string: %w", err)
 			}
-			requestInput.QueryParams.Set(queryParameterName, stringValue)
+			requestInput.QueryParams.Add(queryParameterName, stringValue)
 		case "header":
 			headerParts := strings.SplitN(apiTagValue, ",", 2)
 			headerName := strings.TrimSpace(headerParts[0])
-			if len(headerParts) > 1 {
-				_ = headerParts[1] // TODO: any parameters
+			var headerValue string
+			if strings.Contains(headerName, ":") {
+				headerNameParts := strings.SplitN(headerName, ":", 2)
+				headerName = strings.TrimSpace(headerNameParts[0])
+				headerValue = strings.TrimSpace(headerNameParts[1])
 			}
 
-			stringValue, err := reflectValueToString(fieldValue)
-			if err != nil {
-				return requestInput, fmt.Errorf("failed to convert value to string: %w", err)
+			var headerExtraString string
+			if len(headerParts) > 1 {
+				headerExtraString = strings.TrimSpace(headerParts[1])
 			}
-			requestInput.Headers.Set(headerName, stringValue)
+			if len(headerExtraString) > 0 {
+				return requestInput, fmt.Errorf("unsupported header extra: %s", headerExtraString)
+			}
+
+			if headerValue != "" {
+				if !slices.Contains(requestInput.Headers.Values(headerName), headerValue) {
+					requestInput.Headers.Add(headerName, headerValue)
+				}
+			} else {
+				stringValue, err := reflectValueToString(fieldValue)
+				if err != nil {
+					return requestInput, fmt.Errorf("failed to convert value to string: %w", err)
+				}
+				if !slices.Contains(requestInput.Headers.Values(headerName), stringValue) {
+					requestInput.Headers.Add(headerName, stringValue)
+				}
+			}
 		case "body":
 			bodyInterface = fieldValue.Interface()
 		}

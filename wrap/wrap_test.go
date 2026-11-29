@@ -203,6 +203,36 @@ func TestParseRequestInput(t *testing.T) {
 				}, requestInput)
 			})
 		})
+		t.Run("Body tag", func(t *testing.T) {
+			input := struct {
+				_ string `api:"header:Content-Type:application/json"`
+
+				Body struct {
+					FirstName  string `json:"first_name"`
+					MiddleName string `json:"middle_name,omitempty"`
+					LastName   string `json:"last_name"`
+				} `api:"body"`
+			}{
+				Body: struct {
+					FirstName  string `json:"first_name"`
+					MiddleName string `json:"middle_name,omitempty"`
+					LastName   string `json:"last_name"`
+				}{
+					FirstName: "John",
+					LastName:  "Doe",
+				},
+			}
+			requestInput, err := parseRequestInput(input)
+			require.NoError(t, err)
+			require.Equal(t, RequestInput{
+				Method:      http.MethodPost,
+				Body:        []byte(`{"first_name":"John","last_name":"Doe"}`),
+				QueryParams: url.Values{},
+				Headers: http.Header{
+					"Content-Type": {"application/json"},
+				},
+			}, requestInput)
+		})
 	})
 	t.Run("Full", func(t *testing.T) {
 		input := struct {
