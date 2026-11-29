@@ -122,15 +122,52 @@ func parseRequestInput(input any) (RequestInput, error) {
 			if len(queryParameterParts) > 1 {
 				queryParameterExtraString = strings.TrimSpace(queryParameterParts[1])
 			}
+			var queryParameterExtraMap map[string]bool
 			if len(queryParameterExtraString) > 0 {
-				return requestInput, fmt.Errorf("unsupported query parameter extra: %s", queryParameterExtraString)
+				var err error
+				queryParameterExtraMap, err = parseTagExtras(queryParameterExtraString)
+				if err != nil {
+					return requestInput, fmt.Errorf("failed to parse query parameter extra: %w", err)
+				}
 			}
 
-			stringValue, err := reflectValueToString(fieldValue)
-			if err != nil {
-				return requestInput, fmt.Errorf("failed to convert value to string: %w", err)
+			isCommaSeparated := false
+			for queryParameterExtra := range queryParameterExtraMap {
+				switch queryParameterExtra {
+				case "comma":
+					isCommaSeparated = true
+				default:
+					return requestInput, fmt.Errorf("unsupported query parameter extra: %s", queryParameterExtra)
+				}
 			}
-			requestInput.QueryParams.Add(queryParameterName, stringValue)
+
+			if fieldValue.Kind() == reflect.Slice {
+				if isCommaSeparated {
+					var individualValues []string
+					for i := 0; i < fieldValue.Len(); i++ {
+						stringValue, err := reflectValueToString(fieldValue.Index(i))
+						if err != nil {
+							return requestInput, fmt.Errorf("failed to convert value to string: %w", err)
+						}
+						individualValues = append(individualValues, stringValue)
+					}
+					requestInput.QueryParams.Add(queryParameterName, strings.Join(individualValues, ","))
+				} else {
+					for i := 0; i < fieldValue.Len(); i++ {
+						stringValue, err := reflectValueToString(fieldValue.Index(i))
+						if err != nil {
+							return requestInput, fmt.Errorf("failed to convert value to string: %w", err)
+						}
+						requestInput.QueryParams.Add(queryParameterName, stringValue)
+					}
+				}
+			} else {
+				stringValue, err := reflectValueToString(fieldValue)
+				if err != nil {
+					return requestInput, fmt.Errorf("failed to convert value to string: %w", err)
+				}
+				requestInput.QueryParams.Add(queryParameterName, stringValue)
+			}
 		case "header":
 			headerParts := strings.SplitN(apiTagValue, ",", 2)
 			headerName := strings.TrimSpace(headerParts[0])
@@ -184,22 +221,12 @@ func parseRequestInput(input any) (RequestInput, error) {
 			tagParts := strings.SplitN(tag, ",", 2)
 
 			tagName := strings.TrimSpace(tagParts[0])
-			var tagValue string
 			tagExtraMap := map[string]bool{}
 			if len(tagParts) > 1 {
-				tagValue = tagParts[1]
-
-				tagExtras := strings.Split(tagValue, ",")
-				for i, tagExtra := range tagExtras {
-					tagExtra = strings.TrimSpace(tagExtra)
-					if len(tagExtra) == 0 {
-						return requestInput, fmt.Errorf("invalid form tag syntax: %s", tagValue)
-					}
-					tagExtras[i] = tagExtra
-				}
-
-				for _, tagExtra := range tagExtras {
-					tagExtraMap[tagExtra] = true
+				var err error
+				tagExtraMap, err = parseTagExtras(tagParts[1])
+				if err != nil {
+					return requestInput, fmt.Errorf("failed to parse tag extras: %w", err)
 				}
 			}
 
@@ -332,4 +359,23 @@ func reflectListAllBlankStructFields(value reflect.Value) []reflect.StructField 
 	}
 
 	return blankStructFields
+}
+
+func parseTagExtras(tagValue string) (map[string]bool, error) {
+	tagExtrasMap := map[string]bool{}
+
+	tagExtras := strings.Split(tagValue, ",")
+	for i, tagExtra := range tagExtras {
+		tagExtra = strings.TrimSpace(tagExtra)
+		if len(tagExtra) == 0 {
+			return nil, fmt.Errorf("invalid tag syntax: %s", tagValue)
+		}
+		tagExtras[i] = tagExtra
+	}
+
+	for _, tagExtra := range tagExtras {
+		tagExtrasMap[tagExtra] = true
+	}
+
+	return tagExtrasMap, nil
 }

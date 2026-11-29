@@ -68,23 +68,44 @@ func TestParseRequestInput(t *testing.T) {
 		})
 	})
 	t.Run("QueryParams", func(t *testing.T) {
-		input := struct {
-			Limit int    `api:"query:limit"`
-			Name  string `api:"query:name"`
-		}{
-			Limit: 10,
-			Name:  "John",
-		}
-		requestInput, err := parseRequestInput(input)
-		require.NoError(t, err)
-		require.Equal(t, RequestInput{
-			Method: http.MethodGet,
-			QueryParams: url.Values{
-				"limit": {"10"},
-				"name":  {"John"},
-			},
-			Headers: http.Header{},
-		}, requestInput)
+		t.Run("Simple", func(t *testing.T) {
+			input := struct {
+				Limit int    `api:"query:limit"`
+				Name  string `api:"query:name"`
+			}{
+				Limit: 10,
+				Name:  "John",
+			}
+			requestInput, err := parseRequestInput(input)
+			require.NoError(t, err)
+			require.Equal(t, RequestInput{
+				Method: http.MethodGet,
+				QueryParams: url.Values{
+					"limit": {"10"},
+					"name":  {"John"},
+				},
+				Headers: http.Header{},
+			}, requestInput)
+		})
+		t.Run("Lists", func(t *testing.T) {
+			input := struct {
+				MultipleValues []string `api:"query:multiple_values"`
+				SingleValue    []string `api:"query:single_value,comma"`
+			}{
+				MultipleValues: []string{"value1", "value2"},
+				SingleValue:    []string{"value1", "value2"},
+			}
+			requestInput, err := parseRequestInput(input)
+			require.NoError(t, err)
+			require.Equal(t, RequestInput{
+				Method: http.MethodGet,
+				QueryParams: url.Values{
+					"multiple_values": {"value1", "value2"},
+					"single_value":    {"value1,value2"},
+				},
+				Headers: http.Header{},
+			}, requestInput)
+		})
 	})
 	t.Run("Headers", func(t *testing.T) {
 		input := struct {

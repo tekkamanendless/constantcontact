@@ -17,15 +17,15 @@ type GetContactsInput struct {
 	CreatedAfter  time.Time          `api:"query:created_after"`
 	CreatedBefore time.Time          `api:"query:created_before"`
 	Email         string             `api:"query:email"`
-	Include       []ContactFieldName `api:"query:include"` // Comma-separated list of fields to include.
+	Include       []ContactFieldName `api:"query:include,comma"` // Comma-separated list of fields to include.
 	IncludeCount  bool               `api:"query:include_count"`
 	Limit         int                `api:"query:limit"`
-	Lists         []string           `api:"query:lists"` // Comma-separated list of list IDs.
+	Lists         []string           `api:"query:lists,comma"` // Comma-separated list of list IDs.
 	OptoutBefore  time.Time          `api:"query:optout_before"`
 	SegmentID     string             `api:"query:segment_id"`
-	SMSStatus     []string           `api:"query:sms_status"` // Comma-separated list of SMS statuses.
+	SMSStatus     []string           `api:"query:sms_status,comma"` // Comma-separated list of SMS statuses.
 	Status        ContactStatus      `api:"query:status"`
-	Tags          []string           `api:"query:tags"` // Comma-separated list of tag IDs.
+	Tags          []string           `api:"query:tags,comma"` // Comma-separated list of tag IDs.
 	UpdatedAfter  time.Time          `api:"query:updated_after"`
 	UpdatedBefore time.Time          `api:"query:updated_before"`
 }
