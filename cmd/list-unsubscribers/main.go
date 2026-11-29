@@ -226,7 +226,10 @@ func main() {
 		contact.EmailAddress.OptOutReason = contactIDOptOutReasonMap[contactID]
 		contact.UpdateSource = "Contact"
 
-		_, err = constantContactClient.PutContact(ctx, constantcontact.PutContactInput(contact))
+		_, err = constantContactClient.PutContact(ctx, constantcontact.PutContactInput{
+			ContactID: contactID,
+			Body:      constantcontact.Contact(contact),
+		})
 		if err != nil {
 			panic(fmt.Sprintf("Could not put Constant Contact contact: %v", err))
 		}
