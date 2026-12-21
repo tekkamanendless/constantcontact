@@ -9,9 +9,9 @@ type GetEmailSendsReportInput struct {
 	_ string `api:"httppath:/v3/reports/email_reports/{campaign_activity_id}/tracking/sends"`
 	_ string `api:"httpmethod:GET"`
 
-	CampaignActivityID string `api:"path:campaign_activity_id"`
+	CampaignActivityID string `path:"campaign_activity_id"`
 
-	Limit int `api:"query:limit,omitempty"`
+	Limit int `query:"limit,omitempty"`
 }
 
 type GetEmailSendsReportOutput struct {
@@ -50,9 +50,9 @@ type GetEmailOptoutsReportInput struct {
 	_ string `api:"httppath:/v3/reports/email_reports/{campaign_activity_id}/tracking/optouts"`
 	_ string `api:"httpmethod:GET"`
 
-	CampaignActivityID string `api:"path:campaign_activity_id"`
+	CampaignActivityID string `path:"campaign_activity_id"`
 
-	Limit int `api:"query:limit,omitempty"`
+	Limit int `query:"limit,omitempty"`
 }
 
 type GetEmailOptoutsReportOutput struct {

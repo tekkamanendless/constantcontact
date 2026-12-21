@@ -18,6 +18,7 @@ import (
 	"strings"
 
 	"github.com/alexflint/go-arg"
+	"github.com/joho/godotenv"
 	"github.com/tekkamanendless/constantcontact"
 )
 
@@ -27,6 +28,8 @@ type Args struct {
 
 func main() {
 	ctx := context.Background()
+
+	godotenv.Load(".env")
 
 	var args Args
 	arg.Parse(&args)

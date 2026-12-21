@@ -10,20 +10,20 @@ type GetContactsInput struct {
 	_ string `api:"httppath:/v3/contacts"`
 	_ string `api:"httpmethod:GET"`
 
-	CreatedAfter  time.Time          `api:"query:created_after,omitempty"`
-	CreatedBefore time.Time          `api:"query:created_before,omitempty"`
-	Email         string             `api:"query:email,omitempty"`
-	Include       []ContactFieldName `api:"query:include,comma,omitempty"` // Comma-separated list of fields to include.
-	IncludeCount  bool               `api:"query:include_count,omitempty"`
-	Limit         int                `api:"query:limit,omitempty"`
-	Lists         []string           `api:"query:lists,comma,omitempty"` // Comma-separated list of list IDs.
-	OptoutBefore  time.Time          `api:"query:optout_before,omitempty"`
-	SegmentID     string             `api:"query:segment_id,omitempty"`
-	SMSStatus     []string           `api:"query:sms_status,comma,omitempty"` // Comma-separated list of SMS statuses.
-	Status        ContactStatus      `api:"query:status,omitempty"`
-	Tags          []string           `api:"query:tags,comma,omitempty"` // Comma-separated list of tag IDs.
-	UpdatedAfter  time.Time          `api:"query:updated_after,omitempty"`
-	UpdatedBefore time.Time          `api:"query:updated_before,omitempty"`
+	CreatedAfter  time.Time          `query:"created_after,omitempty"`
+	CreatedBefore time.Time          `query:"created_before,omitempty"`
+	Email         string             `query:"email,omitempty"`
+	Include       []ContactFieldName `query:"include,comma,omitempty"` // Comma-separated list of fields to include.
+	IncludeCount  bool               `query:"include_count,omitempty"`
+	Limit         int                `query:"limit,omitempty"`
+	Lists         []string           `query:"lists,comma,omitempty"` // Comma-separated list of list IDs.
+	OptoutBefore  time.Time          `query:"optout_before,omitempty"`
+	SegmentID     string             `query:"segment_id,omitempty"`
+	SMSStatus     []string           `query:"sms_status,comma,omitempty"` // Comma-separated list of SMS statuses.
+	Status        ContactStatus      `query:"status,omitempty"`
+	Tags          []string           `query:"tags,comma,omitempty"` // Comma-separated list of tag IDs.
+	UpdatedAfter  time.Time          `query:"updated_after,omitempty"`
+	UpdatedBefore time.Time          `query:"updated_before,omitempty"`
 }
 
 type GetContactsOutput struct {
@@ -38,9 +38,9 @@ type GetContactInput struct {
 	_ string `api:"httppath:/v3/contacts/{contact_id}"`
 	_ string `api:"httpmethod:GET"`
 
-	ContactID string `api:"path:contact_id"`
+	ContactID string `path:"contact_id"`
 
-	Include []ContactFieldName `api:"query:include,comma,omitempty"` // Comma-separated list of fields to include.
+	Include []ContactFieldName `query:"include,comma,omitempty"` // Comma-separated list of fields to include.
 }
 
 type GetContactOutput Contact
@@ -50,7 +50,7 @@ type PutContactInput struct {
 	_ string `api:"httpmethod:PUT"`
 	_ string `api:"header:Content-Type:application/json"`
 
-	ContactID string `api:"path:contact_id"`
+	ContactID string `path:"contact_id"`
 
 	Body Contact `api:"body"`
 }
