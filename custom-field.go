@@ -9,7 +9,7 @@ type GetCustomFieldsInput struct {
 	_ string `api:"httppath:/v3/contact_custom_fields"`
 	_ string `api:"httpmethod:GET"`
 
-	Limit int `api:"query:limit,omitempty"`
+	Limit int `query:"limit,omitempty"`
 }
 
 type GetCustomFieldsOutput struct {

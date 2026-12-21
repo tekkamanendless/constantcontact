@@ -10,9 +10,9 @@ type GetEmailsInput struct {
 	_ string `api:"httppath:/v3/emails"`
 	_ string `api:"httpmethod:GET"`
 
-	Limit      int       `api:"query:limit,omitempty"`
-	BeforeDate time.Time `api:"query:before_date,omitempty"`
-	AfterDate  time.Time `api:"query:after_date,omitempty"`
+	Limit      int       `query:"limit,omitempty"`
+	BeforeDate time.Time `query:"before_date,omitempty"`
+	AfterDate  time.Time `query:"after_date,omitempty"`
 }
 
 type GetEmailsOutput struct {
